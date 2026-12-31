@@ -145,10 +145,10 @@
 const input=document.getElementById('search'),clear=document.getElementById('clear'),counter=document.getElementById('result-count');
 const rows=Array.from(document.querySelectorAll('.entry')),groups=Array.from(document.querySelectorAll('.chapter'));
 const normalized=s=>s.normalize('NFKC').toLocaleLowerCase().trim();
-const records=rows.map(el=>({el,text:normalized(el.querySelector('.entry-number').textContent+' '+el.querySelector('.entry-title').textContent)}));
+const records=rows.map(el=>({el,number:el.querySelector('.entry-number').textContent.trim(),text:normalized(el.querySelector('.entry-number').textContent+' '+el.querySelector('.entry-title').textContent)}));
 function filter(){
  const tokens=normalized(input.value).split(/\s+/).filter(Boolean);let found=0;
- for(const row of records){const match=tokens.every(token=>row.text.includes(token));row.el.hidden=!match;if(match)found++;}
+ for(const row of records){const match=tokens.every(token=>/^\d+(?:\.\d+)*$/.test(token)?(row.number===token||row.number.startsWith(token+'.')):row.text.includes(token));row.el.hidden=!match;if(match)found++;}
  for(const group of groups){const count=Array.from(group.querySelectorAll('.entry')).filter(el=>!el.hidden).length;group.hidden=count===0;group.querySelector('.chapter-count').textContent=count+' 項';}
  clear.hidden=!input.value;
  counter.textContent=tokens.length?'找到 '+found+' / '+rows.length+' 個條目':'共 '+rows.length+' 個條目';
